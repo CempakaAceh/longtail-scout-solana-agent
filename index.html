@@ -54,7 +54,7 @@ input,select,textarea{width:100%;background:#07150f;color:var(--text);border:1px
 <footer>Built by <a href="https://github.com/CempakaAceh">CempakaAceh</a> for the Superteam × CoinGecko “Long Tail” hackathon (AI Agents track). Data: CoinGecko Onchain API / GeckoTerminal. Scores are a transparent research heuristic, not financial advice. Always verify contract addresses and do your own research before making any decision.</footer>
 <script>
 const $=id=>document.getElementById(id);
-const fmt$=n=>{n=+n;if(!isFinite(n))return '—';if(Math.abs(n)>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(Math.abs(n)>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(Math.abs(n)>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return '$'+n.toFixed(2)};
+const fmt$=n=>{n=+n;if(!isFinite(n)||!n)return '—';if(Math.abs(n)>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(Math.abs(n)>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(Math.abs(n)>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return '$'+n.toFixed(2)};
 const fmtPrice=n=>{n=+n;if(!isFinite(n))return '—';return '$'+(n<0.01?n.toPrecision(3):n.toLocaleString(undefined,{maximumFractionDigits:4}))};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lastResults=[],watch=JSON.parse(localStorage.getItem('lts-watch')||'[]');
