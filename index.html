@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTail Scout — Solana AI Research Agent</title>
+<meta name="description" content="A read-only AI research agent for Solana long-tail tokens, powered by CoinGecko Onchain data.">
+<style>
+:root{--bg:#07110d;--panel:#0d1d16;--panel2:#10261c;--line:#1e3d2f;--text:#eafff3;--muted:#9fc7b2;--green:#35f2a6;--lime:#b6ff5e;--amber:#ffc857;--red:#ff7a7a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#14532d66,transparent),var(--bg);color:var(--text)}
+a{color:var(--green)}header{max-width:1180px;margin:auto;padding:28px 20px 8px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.02em;font-size:22px}.logo span{color:var(--green)}.badge{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px;background:#0a1a13}
+main{max-width:1180px;margin:auto;padding:18px 20px 50px}.hero{padding:34px 0 18px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:.98;margin:0 0 16px;max-width:850px}.hero h1 em{color:var(--green);font-style:normal}.hero p{color:var(--muted);font-size:18px;line-height:1.6;max-width:780px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 20px 50px #0006}
+.card h2{margin:0 0 6px;font-size:20px}.sub{color:var(--muted);line-height:1.5;font-size:14px}label{display:block;font-size:13px;color:var(--muted);margin:16px 0 7px;font-weight:700;letter-spacing:.02em}
+input,select,textarea{width:100%;background:#07150f;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 13px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{border:0;border-radius:13px;padding:13px 16px;font:inherit;font-weight:900;cursor:pointer}.primary{background:linear-gradient(90deg,var(--green),var(--lime));color:#04150c;width:100%;margin-top:18px}.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.small{padding:8px 11px;font-size:13px;border-radius:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px}.log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;background:#04100a;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:150px;white-space:pre-wrap;word-break:break-word}.log b{color:var(--green)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#0a1a13;border:1px solid var(--line);border-radius:14px;padding:14px}.stat strong{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px}
+.results{display:grid;gap:14px}.pool{border:1px solid var(--line);border-radius:16px;padding:18px;background:#0a1a13}.poolhead{display:flex;justify-content:space-between;gap:14px;align-items:start}.pool h3{margin:0;font-size:19px;word-break:break-word}.score{min-width:74px;text-align:center;border-radius:14px;padding:10px;background:#123524;color:var(--lime);font-weight:900}.score small{display:block;color:var(--muted);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}@media(max-width:700px){.metrics{grid-template-columns:1fr 1fr}}.metric{background:#07150f;border-radius:11px;padding:10px}.metric span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.metric strong{font-size:15px}
+.flags{display:flex;gap:8px;flex-wrap:wrap}.flag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted)}.flag.good{color:var(--green)}.flag.warn{color:var(--amber)}.flag.bad{color:var(--red)}
+.why{color:#d7f5e5;line-height:1.6;font-size:14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}footer{max-width:1180px;margin:auto;padding:0 20px 36px;color:var(--muted);font-size:13px;line-height:1.6}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">🦎 LongTail <span>Scout</span></div><div class="badge">Superteam Long Tail · AI Agents track · Read-only · No trading</div></header>
+<main>
+<section class="hero"><h1>An AI agent that scouts Solana's <em>long tail</em> — and shows its work.</h1><p>LongTail Scout plans a research mission, pulls live onchain pool data from the CoinGecko API, filters by your risk rules, scores liquidity and activity, then explains every pick and red flag in plain language. It never trades and never asks for your wallet.</p></section>
+<div class="grid">
+<section class="card" aria-label="Agent mission">
+<h2>🎯 Agent mission</h2><p class="sub">Tell the agent what to look for. Your API key stays in this browser tab (session storage only) and is never sent anywhere except CoinGecko.</p>
+<label for="goal">Research goal</label><textarea id="goal" rows="3">Find emerging Solana tokens with real liquidity and healthy trading activity, and warn me about thin or overheated pools.</textarea>
+<div class="row"><div><label for="source">Data source</label><select id="source"><option value="trending_pools">Trending pools</option><option value="new_pools">New pools</option></select></div><div><label for="risk">Risk appetite</label><select id="risk"><option value="balanced">Balanced</option><option value="conservative">Conservative</option><option value="degen">Degen (still read-only)</option></select></div></div>
+<div class="row"><div><label for="minLiq">Min liquidity (USD)</label><input id="minLiq" type="number" value="10000" min="0" step="1000"></div><div><label for="maxAge">Max pool age (days)</label><input id="maxAge" type="number" value="90" min="1"></div></div>
+<label for="plan">CoinGecko API plan</label><select id="plan"><option value="demo">Demo key (x-cg-demo-api-key)</option><option value="pro">Analyst / Pro key (x-cg-pro-api-key)</option><option value="none">No key — public GeckoTerminal mirror</option></select>
+<label for="key">CoinGecko API key (optional)</label><input id="key" type="password" autocomplete="off" placeholder="Paste your own key — stored only for this tab">
+<button class="primary" id="run">▶ Run agent</button>
+<div class="actions"><button class="ghost small" id="sample">Preview with sample data</button><button class="ghost small" id="clearKey">Forget key</button></div>
+<p class="note">How it works: <b>Plan → Fetch → Filter → Score → Explain → Watch.</b> With a key, the agent calls <code>api.coingecko.com</code> / <code>pro-api.coingecko.com</code> <code>/onchain/networks/solana/…</code>. Without one, it transparently falls back to CoinGecko's public GeckoTerminal mirror so judges can try the live demo instantly.</p>
+<h2 style="margin-top:26px">🔎 Token inspector</h2><p class="sub">Paste a Solana mint address and the agent will fetch its onchain profile.</p>
+<label for="mint">Solana token mint</label><input id="mint" placeholder="e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">
+<button class="ghost" id="inspect" style="width:100%;margin-top:12px">Inspect token</button><div id="tokenOut" class="note"></div>
+</section>
+<section>
+<div class="card"><div class="toolbar"><div><h2>🤖 Agent log</h2><p class="sub" id="status">Idle. Run a mission or preview sample data.</p></div><div class="actions" style="margin:0"><button class="ghost small" id="export">⬇ Export research brief (.md)</button><button class="ghost small" id="watchBtn">★ Watchlist (<span id="watchCount">0</span>)</button></div></div>
+<div class="log" id="log">Waiting for a mission…</div>
+<div class="stats"><div class="stat"><strong id="sPools">–</strong><span>pools scanned</span></div><div class="stat"><strong id="sPass">–</strong><span>passed filters</span></div><div class="stat"><strong id="sLiq">–</strong><span>median liquidity</span></div><div class="stat"><strong id="sTop">–</strong><span>top score</span></div></div></div>
+<div class="results" id="results" style="margin-top:18px"></div>
+</section></div>
+</main>
+<footer>Built by <a href="https://github.com/CempakaAceh">CempakaAceh</a> for the Superteam × CoinGecko “Long Tail” hackathon (AI Agents track). Data: CoinGecko Onchain API / GeckoTerminal. Scores are a transparent research heuristic, not financial advice. Always verify contract addresses and do your own research before making any decision.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fmt$=n=>{n=+n;if(!isFinite(n))return '—';if(Math.abs(n)>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(Math.abs(n)>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(Math.abs(n)>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return '$'+n.toFixed(2)};
+const fmtPrice=n=>{n=+n;if(!isFinite(n))return '—';return '$'+(n<0.01?n.toPrecision(3):n.toLocaleString(undefined,{maximumFractionDigits:4}))};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastResults=[],watch=JSON.parse(localStorage.getItem('lts-watch')||'[]');
+$('key').value=sessionStorage.getItem('lts-key')||'';$('plan').value=sessionStorage.getItem('lts-plan')||'demo';
+function log(msg){const t=new Date().toLocaleTimeString();$('log').innerHTML+=`\n[${t}] ${msg}`;$('log').scrollTop=1e9}
+function resetLog(title){$('log').innerHTML=`<b>${esc(title)}</b>`}
+function updateWatch(){$('watchCount').textContent=watch.length;localStorage.setItem('lts-watch',JSON.stringify(watch))}updateWatch();
+async function cgFetch(path){
+ const plan=$('plan').value,key=$('key').value.trim();
+ sessionStorage.setItem('lts-plan',plan);if(key)sessionStorage.setItem('lts-key',key);
+ if(plan!=='none'&&key){
+  const base=plan==='pro'?'https://pro-api.coingecko.com/api/v3':'https://api.coingecko.com/api/v3';
+  const header=plan==='pro'?'x-cg-pro-api-key':'x-cg-demo-api-key';
+  log(`Fetching CoinGecko API: GET /onchain${path}`);
+  const r=await fetch(base+'/onchain'+path,{headers:{accept:'application/json',[header]:key}});
+  if(!r.ok)throw new Error('CoinGecko API HTTP '+r.status+' — check the key/plan, or choose the public mirror.');
+  return {json:await r.json(),via:'CoinGecko API ('+plan+')'};
+ }
+ log('No API key supplied — using the public GeckoTerminal mirror (same CoinGecko onchain dataset).');
+ const r=await fetch('https://api.geckoterminal.com/api/v2'+path,{headers:{accept:'application/json'}});
+ if(!r.ok)throw new Error('GeckoTerminal mirror HTTP '+r.status);
+ return {json:await r.json(),via:'GeckoTerminal public mirror'};
+}
+function scorePool(p,risk){
+ const a=p.attributes||{},liq=+a.reserve_in_usd||0,vol=+(a.volume_usd?.h24)||0,fdv=+a.fdv_usd||0,chg=+(a.price_change_percentage?.h24)||0;
+ const tx=a.transactions?.h24||{},buys=+tx.buys||0,sells=+tx.sells||0,ageDays=a.pool_created_at?(Date.now()-new Date(a.pool_created_at))/864e5:999;
+ const ratio=liq?vol/liq:0;let score=0;const why=[],flags=[];
+ const liqPts=Math.min(30,Math.max(0,(Math.log10(Math.max(liq,1))-3)*10));score+=liqPts;
+ why.push(liq>=100000?'deep liquidity for a long-tail pool':liq>=25000?'usable liquidity':liq>=10000?'thin but tradeable liquidity':'very thin liquidity');
+ if(liq<10000)flags.push(['bad','⚠ thin liquidity']);else if(liq>=100000)flags.push(['good','✓ deep liquidity']);
+ let actPts=ratio>=0.2&&ratio<=3?25:ratio>3&&ratio<=8?16:ratio>0?10:0;score+=actPts;
+ why.push(ratio>8?'volume is extremely hot versus liquidity (possible wash/overheating)':ratio>=0.2?'healthy volume relative to liquidity':'quiet trading relative to liquidity');
+ if(ratio>8)flags.push(['warn','🔥 overheated volume']);
+ const txPts=Math.min(15,(buys+sells)/20);score+=txPts;
+ if(buys+sells>=100)flags.push(['good','✓ active traders']);if(sells>buys*1.8&&sells>20)flags.push(['warn','↘ sell pressure']);
+ let agePts=ageDays<1?4:ageDays<=30?15:ageDays<=90?11:6;score+=agePts;
+ why.push(ageDays<1?'brand-new pool — highest uncertainty':ageDays<=30?'young pool still in price discovery':'established pool with a track record');
+ if(ageDays<1)flags.push(['warn','🆕 <24h old']);
+ let valPts=fdv&&liq?(fdv/liq<20?15:fdv/liq<60?10:4):7;score+=valPts;
+ if(fdv&&liq&&fdv/liq>=60)flags.push(['bad','⚠ FDV ≫ liquidity']);
+ if(Math.abs(chg)>80){score-=risk==='degen'?3:10;flags.push(['warn','🎢 ±'+Math.abs(chg).toFixed(0)+'% in 24h'])}
+ if(risk==='conservative'&&liq<50000)score-=8;if(risk==='degen'&&ageDays<=7)score+=5;
+ return {score:Math.max(0,Math.min(100,Math.round(score))),why,flags,liq,vol,fdv,chg,buys,sells,ageDays,ratio};
+}
+function render(pools,included,via){
+ const risk=$('risk').value,minLiq=+$('minLiq').value||0,maxAge=+$('maxAge').value||9999;
+ const byId={};(included||[]).forEach(i=>byId[i.id]=i);
+ let rows=pools.map(p=>{const s=scorePool(p,risk);const rel=p.relationships||{};const tok=byId[rel.base_token?.data?.id]?.attributes||{};const dex=byId[rel.dex?.data?.id]?.attributes||{};return {p,s,tok,dex}});
+ const scanned=rows.length;
+ rows=rows.filter(r=>r.s.liq>=minLiq&&r.s.ageDays<=maxAge).sort((a,b)=>b.s.score-a.s.score);
+ lastResults=rows;
+ const liqs=rows.map(r=>r.s.liq).sort((a,b)=>a-b);const median=liqs.length?liqs[Math.floor(liqs.length/2)]:0;
+ $('sPools').textContent=scanned;$('sPass').textContent=rows.length;$('sLiq').textContent=rows.length?fmt$(median):'—';$('sTop').textContent=rows.length?rows[0].s.score+'/100':'—';
+ log(`Filter: liquidity ≥ ${fmt$(minLiq)}, age ≤ ${maxAge}d, risk=${risk}. ${rows.length}/${scanned} pools passed.`);
+ if(rows.length)log(`Top pick: ${rows[0].p.attributes.name} (score ${rows[0].s.score}/100). Remember: a score is a research starting point, not a buy signal.`);
+ $('status').textContent=`Done · ${via} · ${new Date().toLocaleString()}`;
+ $('results').innerHTML=rows.length?rows.map((r,i)=>{const a=r.p.attributes,s=r.s;const inWatch=watch.some(w=>w.address===a.address);
+  return `<article class="pool"><div class="poolhead"><div><h3>${i+1}. ${esc(a.name||'Unknown pool')}</h3><p class="sub">${esc(r.dex.name||'DEX')} · Solana · age ${s.ageDays<1?(s.ageDays*24).toFixed(1)+'h':s.ageDays.toFixed(1)+'d'}${r.tok.symbol?' · '+esc(r.tok.symbol):''}</p></div><div class="score">${s.score}<small>/ 100 score</small></div></div>
+  <div class="metrics"><div class="metric"><span>Price</span><strong>${fmtPrice(a.base_token_price_usd)}</strong></div><div class="metric"><span>Liquidity</span><strong>${fmt$(s.liq)}</strong></div><div class="metric"><span>Volume 24h</span><strong>${fmt$(s.vol)}</strong></div><div class="metric"><span>Change 24h</span><strong style="color:${s.chg>=0?'var(--green)':'var(--red)'}">${s.chg>=0?'+':''}${s.chg.toFixed(1)}%</strong></div><div class="metric"><span>FDV</span><strong>${fmt$(s.fdv)}</strong></div><div class="metric"><span>Market cap</span><strong>${fmt$(a.market_cap_usd)}</strong></div><div class="metric"><span>Buys / sells 24h</span><strong>${s.buys} / ${s.sells}</strong></div><div class="metric"><span>Vol / liquidity</span><strong>${s.ratio.toFixed(2)}×</strong></div></div>
+  <p class="why"><b>Agent read:</b> ${esc(s.why.join('; '))}.</p><div class="flags">${s.flags.map(f=>`<span class="flag ${f[0]}">${esc(f[1])}</span>`).join('')||'<span class="flag good">✓ no major flags</span>'}</div>
+  <div class="actions"><a href="https://www.geckoterminal.com/solana/pools/${esc(a.address)}" target="_blank" rel="noopener"><button class="ghost small">Open pool ↗</button></a><button class="ghost small" data-watch="${i}">${inWatch?'★ Watching':'☆ Add to watchlist'}</button><button class="ghost small" data-copy="${esc(a.address)}">Copy pool address</button></div></article>`}).join('')
+  :'<div class="card"><h2>No pools passed</h2><p class="sub">Loosen the liquidity or age filters and run the agent again.</p></div>';
+ document.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{const r=lastResults[+b.dataset.watch],a=r.p.attributes;const ix=watch.findIndex(w=>w.address===a.address);if(ix>=0)watch.splice(ix,1);else watch.push({name:a.name,address:a.address,score:r.s.score,added:new Date().toISOString()});updateWatch();render(pools,included,via)});
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓'});
+}
+async function run(){
+ resetLog('🤖 Mission started');$('status').textContent='Agent is working…';
+ log('Plan: '+$('goal').value.trim());
+ log('Guardrails: read-only research, no wallet, no trades, surface red flags before upside.');
+ try{const src=$('source').value;const {json,via}=await cgFetch(`/networks/solana/${src}?include=base_token,dex&page=1`);
+  log(`Received ${(json.data||[]).length} Solana pools via ${via}. Scoring liquidity, activity, age, valuation stretch and volatility…`);
+  render(json.data||[],json.included||[],via);
+ }catch(e){log('⚠ '+e.message);$('status').textContent='Mission failed — see log.'}
+}
+$('run').onclick=run;
+$('clearKey').onclick=()=>{$('key').value='';sessionStorage.removeItem('lts-key');log('API key forgotten for this tab.')};
+$('inspect').onclick=async()=>{const mint=$('mint').value.trim();if(!mint){$('tokenOut').textContent='Paste a mint address first.';return}
+ $('tokenOut').textContent='Fetching token profile…';
+ try{const {json,via}=await cgFetch(`/networks/solana/tokens/${encodeURIComponent(mint)}`);const a=json.data?.attributes||{};
+  $('tokenOut').innerHTML=`<b>${esc(a.name||'Token')} (${esc(a.symbol||'?')})</b> via ${esc(via)}<br>Price ${fmtPrice(a.price_usd)} · FDV ${fmt$(a.fdv_usd)} · Market cap ${fmt$(a.market_cap_usd)}<br>Volume 24h ${fmt$(a.volume_usd?.h24)} · Total reserve ${fmt$(a.total_reserve_in_usd)} · Decimals ${esc(a.decimals??'—')}<br><a href="https://www.geckoterminal.com/solana/tokens/${esc(mint)}" target="_blank" rel="noopener">Open on GeckoTerminal ↗</a>`;
+ }catch(e){$('tokenOut').textContent='⚠ '+e.message}};
+$('export').onclick=()=>{if(!lastResults.length){alert('Run the agent first.');return}
+ const md=['# LongTail Scout research brief','',`Generated: ${new Date().toISOString()}`,`Goal: ${$('goal').value.trim()}`,'','> Research heuristic only — not financial advice. Verify addresses independently.','',...lastResults.map((r,i)=>{const a=r.p.attributes,s=r.s;return `## ${i+1}. ${a.name} — score ${s.score}/100\n- Liquidity ${fmt$(s.liq)} · Volume 24h ${fmt$(s.vol)} · FDV ${fmt$(s.fdv)} · Change 24h ${s.chg.toFixed(1)}%\n- Agent read: ${s.why.join('; ')}.\n- Pool: https://www.geckoterminal.com/solana/pools/${a.address}\n`})].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='longtail-scout-brief.md';a.click();URL.revokeObjectURL(a.href)};
+$('watchBtn').onclick=()=>{alert(watch.length?watch.map(w=>`★ ${w.name} (${w.score}/100)\n${w.address}`).join('\n\n'):'Watchlist is empty. Run the agent and star a pool.')};
+$('sample').onclick=()=>{resetLog('🤖 Sample preview (illustrative data, not live)');log('Plan: demonstrate scoring and explanations without an API key.');
+ const now=Date.now(),mk=(name,liq,vol,fdv,chg,buys,sells,ageD,price)=>({attributes:{name,address:'sample-'+name.replace(/\W+/g,''),reserve_in_usd:liq,volume_usd:{h24:vol},fdv_usd:fdv,market_cap_usd:fdv*.8,price_change_percentage:{h24:chg},transactions:{h24:{buys,sells}},pool_created_at:new Date(now-ageD*864e5).toISOString(),base_token_price_usd:price},relationships:{}});
+ render([mk('SCOUT / SOL',420000,380000,2400000,18,640,410,12,.0042),mk('TAIL / SOL',85000,210000,3900000,64,900,760,3,.0011),mk('NEWPAIR / SOL',14000,90000,5200000,142,1200,980,.3,.00008),mk('STEADY / USDC',1200000,300000,9000000,-4,520,480,61,.92),mk('QUIET / SOL',60000,2500,800000,2,18,15,40,.05)],[],'sample data');};
+</script>
+</body>
+</html>
