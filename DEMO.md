@@ -2,6 +2,8 @@
 
 Live demo: https://cempakaaceh.github.io/longtail-scout-solana-agent/
 
+Published demo video (1:56): https://youtu.be/46TZAK8GMrA
+
 ## Shot list + narration
 
 **0:00–0:20 — Problem (show hero)**

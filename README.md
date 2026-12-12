@@ -1,6 +1,7 @@
 # 🦎 LongTail Scout — Solana AI Research Agent
 
 **Live demo:** https://cempakaaceh.github.io/longtail-scout-solana-agent/
+**Demo video (1:56):** https://youtu.be/46TZAK8GMrA
 
 LongTail Scout is a read-only AI research agent for Solana's long-tail tokens, built for the **Superteam × CoinGecko “Long Tail” hackathon — AI Agents track**.
 
@@ -23,6 +24,16 @@ Most token dashboards dump charts on you. LongTail Scout works like an analyst w
 
 There is also a **token inspector**: paste any Solana mint address to fetch its price, FDV, market cap, 24h volume, and total reserve.
 
+## How Solana is used
+
+Solana is the chain being researched — every data path in the agent is Solana-specific:
+
+- **Pool discovery** queries CoinGecko's onchain dataset scoped to the `solana` network: trending pools and newly created pools across Solana DEXes, with each pool's base token and DEX included in the response.
+- **Pool scoring** uses Solana pool fields directly: reserve (liquidity) in USD, 24h volume, buy/sell transaction counts, pool creation time, FDV, market cap, and 24h price change.
+- **Token inspector** looks up any **Solana mint address** and returns its onchain profile (price, FDV, market cap, 24h volume, total reserve, decimals), with a link out to the token's GeckoTerminal page.
+- **Watchlist & briefs** store Solana pool addresses so a research mission can be revisited and shared as a Markdown brief.
+- The agent is deliberately **read-only on Solana**: no wallet connection, no signing, no swaps, no custody. It helps a human decide what deserves a closer look; it never acts onchain.
+
 ## CoinGecko API integration
 
 With your own key (Demo or Analyst/Pro), the app calls:
@@ -32,6 +43,19 @@ With your own key (Demo or Analyst/Pro), the app calls:
 - `GET …/onchain/networks/solana/tokens/{mint}` for the token inspector
 
 Your key is kept only in `sessionStorage` for the current tab and is sent only to CoinGecko. **No API key is committed to this repository.**
+
+### API key setup (placeholder only)
+
+The live demo needs no key: choose “No key — public GeckoTerminal mirror”, or paste your own Demo/Analyst key into the demo's password field (it stays in that browser tab's session storage).
+
+For local tooling or forks, [`.env.example`](.env.example) documents the expected variable names with **placeholder values only**:
+
+```bash
+cp .env.example .env
+# then replace the placeholder in your local .env with your own key
+```
+
+`.env` is listed in [`.gitignore`](.gitignore). Never commit a real key, and never put one in frontend code, a public repo, a screenshot, or a submission form — a leaked key can be revoked and can disqualify an entry. Note the static demo does not read `.env` files; the example exists so forks and scripts have a documented, safe starting point.
 
 ## Run locally
 
@@ -44,6 +68,17 @@ python3 -m http.server 8000
 ```
 
 Or just open `index.html` in a browser.
+
+## Repository structure
+
+| File | Purpose |
+|---|---|
+| `index.html` | The whole app: UI, agent logic, scoring, CoinGecko calls (single static file) |
+| `README.md` | This document |
+| `SUBMISSION.md` | Superteam submission text and endpoint list |
+| `DEMO.md` | Demo video script / shot list |
+| `.env.example` | Placeholder-only API key configuration for local tooling |
+| `.gitignore` | Keeps local `.env` files out of git |
 
 ## Tech
 
